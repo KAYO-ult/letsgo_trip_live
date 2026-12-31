@@ -152,13 +152,16 @@ function renderBalances(d) {
         netClass = 'text-red';
       }
       return `
-        <tr>
-          <td><strong>${escapeHtml(b.name)}</strong></td>
-          <td class="num">${fmt(b.totalPaidMinor, sym)}</td>
-          <td class="num">${fmt(b.totalOwedMinor, sym)}</td>
-          <td class="num">${settledNet === 0 ? '—' : fmt(settledNet, sym)}</td>
-          <td class="num ${netClass}">${b.netBalanceMinor > 0 ? '+' : ''}${fmt(b.netBalanceMinor, sym)}</td>
-          <td>${statusBadge}</td>
+        <tr class="mobile-card-row">
+          <td data-label="Participant" class="mobile-card-head">
+            <strong>${escapeHtml(b.name)}</strong>
+            <span class="mobile-only-badge">${statusBadge}</span>
+          </td>
+          <td data-label="Total Paid" class="num">${fmt(b.totalPaidMinor, sym)}</td>
+          <td data-label="Total Share" class="num">${fmt(b.totalOwedMinor, sym)}</td>
+          <td data-label="Settled" class="num">${settledNet === 0 ? '—' : fmt(settledNet, sym)}</td>
+          <td data-label="Net Balance" class="num ${netClass}">${b.netBalanceMinor > 0 ? '+' : ''}${fmt(b.netBalanceMinor, sym)}</td>
+          <td data-label="Status" class="desktop-only-cell">${statusBadge}</td>
         </tr>
       `;
     })
@@ -345,14 +348,14 @@ function renderPayments(d) {
   tbody.innerHTML = d.payments
     .map(
       (p) => `
-      <tr>
-        <td>${escapeHtml(p.paymentDate)}</td>
-        <td><strong>${escapeHtml(p.fromName)}</strong></td>
-        <td>${escapeHtml(p.toName)}</td>
-        <td class="num text-green">${fmt(p.amountMinor, sym)}</td>
-        <td><span class="badge badge-gray">${escapeHtml(p.method)}</span></td>
-        <td class="muted">${escapeHtml(p.note || '—')}</td>
-        <td style="text-align:right;">
+      <tr class="mobile-card-row">
+        <td data-label="Date">${escapeHtml(p.paymentDate)}</td>
+        <td data-label="From"><strong>${escapeHtml(p.fromName)}</strong></td>
+        <td data-label="To">${escapeHtml(p.toName)}</td>
+        <td data-label="Amount" class="num text-green">${fmt(p.amountMinor, sym)}</td>
+        <td data-label="Method"><span class="badge badge-gray">${escapeHtml(p.method)}</span></td>
+        <td data-label="Note" class="muted">${escapeHtml(p.note || '—')}</td>
+        <td data-label="Action" class="mobile-action-cell" style="text-align:right;">
           <button class="btn btn-danger-text" type="button" onclick="deletePayment(${p.id})">Undo</button>
         </td>
       </tr>
