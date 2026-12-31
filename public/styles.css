@@ -847,3 +847,244 @@ body {
 .hidden {
   display: none !important;
 }
+
+/* Mobile Responsive */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.tabs {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table .num {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .topbar-inner {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+
+  .brand h1 {
+    font-size: 16px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .select-group {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .topbar-actions .btn {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .container {
+    padding: 14px 12px 24px;
+  }
+
+  .tabs {
+    margin-bottom: 14px;
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 10px 11px;
+    font-size: 13px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-card {
+    padding: 12px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+  }
+
+  .kpi-value {
+    font-size: 19px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .card-header .btn {
+    align-self: flex-start;
+  }
+
+  .table-wrap {
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+
+  .data-table {
+    font-size: 13px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 6px;
+  }
+
+  .filters {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .filters input,
+  .filters select,
+  .inline-form input,
+  .field input,
+  .field select {
+    width: 100%;
+    font-size: 16px;
+  }
+
+  .expense-card {
+    padding: 12px;
+  }
+
+  .expense-top {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .expense-top > div:last-child {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .expense-total {
+    text-align: left;
+    font-size: 17px;
+  }
+
+  .status-chip {
+    padding: 5px 10px;
+    min-height: 32px;
+  }
+
+  .settlement-item {
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settlement-actions {
+    width: 100%;
+  }
+
+  .settlement-actions .btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .inline-form {
+    flex-direction: column;
+  }
+
+  .inline-form input {
+    min-width: 0;
+  }
+
+  .inline-form .btn {
+    width: 100%;
+  }
+
+  .members-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 10px;
+  }
+
+  .modal-content {
+    padding: 16px;
+    max-height: 92dvh;
+  }
+
+  .sub-box {
+    padding: 10px 12px;
+  }
+
+  .sub-box-header {
+    flex-wrap: wrap;
+  }
+
+  .check-row {
+    padding: 8px 10px;
+  }
+
+  .check-row input[type="number"] {
+    width: 88px;
+    font-size: 16px;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    text-align: center;
+  }
+}

@@ -249,20 +249,22 @@ function renderExpenses(d) {
     cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   $('expenseCategoryFilter').value = catFilter;
 
-  const filtered = d.expenses.filter((e) => {
-    if (catFilter && e.category !== catFilter) return false;
-    if (!search) return true;
-    const hay = [
-      e.description,
-      e.category,
-      e.notes,
-      ...e.payers.map((p) => p.name),
-      ...e.participants.map((p) => p.name),
-    ]
-      .join(' ')
-      .toLowerCase();
-    return hay.includes(search);
-  });
+  const filtered = d.expenses
+    .filter((e) => {
+      if (catFilter && e.category !== catFilter) return false;
+      if (!search) return true;
+      const hay = [
+        e.description,
+        e.category,
+        e.notes,
+        ...e.payers.map((p) => p.name),
+        ...e.participants.map((p) => p.name),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(search);
+    })
+    .sort((a, b) => Number(b.id) - Number(a.id));
 
   const container = $('expensesList');
   if (filtered.length === 0) {

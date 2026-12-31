@@ -272,7 +272,7 @@ class ExpenseDatabase {
     const rows = await this._queryAll(
       `SELECT * FROM expenses
        WHERE group_id = ?
-       ORDER BY expense_date DESC, id DESC`,
+       ORDER BY id DESC`,
       [groupId]
     );
 
