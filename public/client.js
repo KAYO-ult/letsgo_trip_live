@@ -59,6 +59,31 @@ async function loadGroups(selectId = null) {
   if (groups.length === 0) {
     state.currentGroupId = null;
     state.dashboard = null;
+    select.innerHTML = '<option value="">No groups yet</option>';
+    $('tabExpenseCount').textContent = '0';
+    $('tabSettlementCount').textContent = '0';
+    $('tabPaymentCount').textContent = '0';
+    $('tabMemberCount').textContent = '0';
+    $('kpiGrid').innerHTML = '';
+    $('balanceTableBody').innerHTML =
+      '<tr><td colspan="6" class="empty-state">No groups yet. Click <strong>+ New Group</strong> to start.</td></tr>';
+    $('dashboardSettlements').innerHTML =
+      '<div class="empty-state">Create a group first using <strong>+ New Group</strong>.</div>';
+    $('categoryBreakdown').innerHTML =
+      '<div class="empty-state">No data yet.</div>';
+    $('netBalanceChart').innerHTML =
+      '<div class="empty-state">No data yet.</div>';
+    $('cashFlowTip').classList.add('hidden');
+    $('settlementsList').innerHTML =
+      '<div class="empty-state">No groups yet.</div>';
+    $('settlementRecordsList').innerHTML =
+      '<div class="empty-state">No groups yet.</div>';
+    $('expensesList').innerHTML =
+      '<div class="empty-state">No groups yet. Click <strong>+ New Group</strong> to create one.</div>';
+    $('paymentsTableBody').innerHTML =
+      '<tr><td colspan="7" class="empty-state">No groups yet.</td></tr>';
+    $('membersList').innerHTML =
+      '<div class="empty-state">No groups yet.</div>';
     return;
   }
 

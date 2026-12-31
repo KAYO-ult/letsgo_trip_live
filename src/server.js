@@ -251,7 +251,7 @@ if (require.main === module) {
     const HOST = process.env.HOST || '0.0.0.0';
     const DB_PATH = process.env.DB_PATH || undefined;
     const db = new ExpenseDatabase(DB_PATH);
-    await seedDatabase(db);
+    await db.init();
     const server = createAppServer(db);
     server.listen(PORT, HOST, () => {
       console.log(`Trip Expense Splitter running on ${HOST}:${PORT}`);

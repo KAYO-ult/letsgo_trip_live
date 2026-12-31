@@ -1,5 +1,4 @@
 const { ExpenseDatabase } = require('../src/db/database');
-const { seedDatabase } = require('../src/db/seed');
 const { createRequestHandler } = require('../src/server');
 
 let handlerPromise = null;
@@ -8,7 +7,7 @@ function getHandler() {
   if (!handlerPromise) {
     handlerPromise = (async () => {
       const db = new ExpenseDatabase();
-      await seedDatabase(db);
+      await db.init();
       return createRequestHandler(db);
     })().catch((err) => {
       handlerPromise = null;
