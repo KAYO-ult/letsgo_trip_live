@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SplitEase — Group Expense &amp; Smart Settlement</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">₹</div>
+        <div>
+          <h1>SplitEase</h1>
+          <p class="brand-sub">Simple group expenses &amp; smart settlements</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="groupSelect" class="select-group" aria-label="Select group"></select>
+        <button id="btnNewGroup" class="btn btn-ghost" type="button">+ New Group</button>
+        <button id="btnAddExpense" class="btn btn-primary" type="button">+ Add Expense</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="dashboard" role="tab">Dashboard</button>
+      <button class="tab" data-tab="expenses" role="tab">Expenses <span id="tabExpenseCount" class="pill">0</span></button>
+      <button class="tab" data-tab="settlements" role="tab">Settlements <span id="tabSettlementCount" class="pill">0</span></button>
+      <button class="tab" data-tab="payments" role="tab">Payment Audit Trail <span id="tabPaymentCount" class="pill">0</span></button>
+      <button class="tab" data-tab="members" role="tab">Members <span id="tabMemberCount" class="pill">0</span></button>
+    </nav>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- DASHBOARD TAB -->
+    <section id="panel-dashboard" class="panel active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="dashboard-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Participant Status</h2>
+              <p class="muted">Paid vs. pending net balances across all expenses &amp; settlements</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Participant</th>
+                  <th class="num">Total Paid</th>
+                  <th class="num">Total Share</th>
+                  <th class="num">Settled</th>
+                  <th class="num">Net Balance</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="balanceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Smart Settlement Plan</h2>
+              <p class="muted">Minimum transfers to settle everyone to ₹0.00</p>
+            </div>
+            <button id="btnQuickPay" class="btn btn-sm btn-outline" type="button">Record Payment</button>
+          </div>
+          <div id="dashboardSettlements" class="settlement-list"></div>
+        </div>
+      </div>
+
+      <!-- INSIGHTS & VISUAL BREAKDOWN -->
+      <div class="insights-grid" style="margin-top: 18px;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Spending by Category</h2>
+              <p class="muted">Share of total spend across categories</p>
+            </div>
+          </div>
+          <div id="categoryBreakdown" class="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Net Balance Visual &amp; Cash-Flow Tip</h2>
+              <p class="muted">Who gets back vs. who should cover upcoming expenses</p>
+            </div>
+          </div>
+          <div id="netBalanceChart" class="bar-chart"></div>
+          <div id="cashFlowTip" class="tip-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPENSES TAB -->
+    <section id="panel-expenses" class="panel">
+      <div class="card">
+        <div class="card-header wrap">
+          <div>
+            <h2>Recorded Expenses</h2>
+            <p class="muted">Supports multiple payers and equal, exact, percentage, or share-based splits</p>
+          </div>
+          <div class="filters">
+            <input id="expenseSearch" type="search" placeholder="Search description or payer..." />
+            <select id="expenseCategoryFilter">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+        </div>
+        <div id="expensesList" class="expense-list"></div>
+      </div>
+    </section>
+
+    <!-- SETTLEMENTS TAB -->
+    <section id="panel-settlements" class="panel">
+      <div class="dashboard-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Who Owes Whom (Minimum Transfers)</h2>
+              <p class="muted">Greedy matching of largest debtor with largest creditor</p>
+            </div>
+            <button id="btnRecordSettlement" class="btn btn-sm btn-primary" type="button">+ Record Payment</button>
+          </div>
+          <div id="settlementsList" class="settlement-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Tracked Settlements (Partial &amp; Completed)</h2>
+              <p class="muted">Progress on initiated settlement obligations</p>
+            </div>
+          </div>
+          <div id="settlementRecordsList" class="settlement-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENTS AUDIT TRAIL TAB -->
+    <section id="panel-payments" class="panel">
+      <div class="card">
+        <div class="card-header wrap">
+          <div>
+            <h2>Payment Audit Trail</h2>
+            <p class="muted">Persistent chronological log of every settlement payment made</p>
+          </div>
+          <div class="filters">
+            <button id="btnExportCsv" class="btn btn-sm btn-outline" type="button">Export CSV</button>
+            <button id="btnLogPaymentFromAudit" class="btn btn-sm btn-primary" type="button">+ Log Payment</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>From</th>
+                <th>To</th>
+                <th class="num">Amount</th>
+                <th>Method</th>
+                <th>Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="paymentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS TAB -->
+    <section id="panel-members" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Group Members</h2>
+            <p class="muted" id="groupDescDisplay"></p>
+          </div>
+        </div>
+        <form id="addMemberForm" class="inline-form">
+          <input id="memberNameInput" type="text" placeholder="Friend's name (e.g., Rohan)" required maxlength="80" />
+          <input id="memberEmailInput" type="email" placeholder="Email (optional)" />
+          <button class="btn btn-primary" type="submit">Add Member</button>
+        </form>
+        <div id="membersList" class="members-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD EXPENSE MODAL -->
+  <div id="expenseModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal-backdrop" data-close="expenseModal"></div>
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h2 id="expenseModalTitle">Add Group Expense</h2>
+        <button class="icon-btn" data-close="expenseModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="expenseForm">
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Description *</span>
+            <input id="expDesc" type="text" placeholder="e.g., Team Lunch, Hotel Booking, Cab" required maxlength="200" />
+          </label>
+          <label class="field">
+            <span>Total Amount (<span class="curr-sym">₹</span>) *</span>
+            <input id="expAmount" type="number" step="0.01" min="0.01" placeholder="3000.00" required />
+          </label>
+          <label class="field">
+            <span>Date *</span>
+            <input id="expDate" type="date" required />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="expCategory">
+              <option value="Food & Dining">Food &amp; Dining</option>
+              <option value="Transport">Transport</option>
+              <option value="Accommodation">Accommodation</option>
+              <option value="Activities">Activities</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Utilities">Utilities</option>
+              <option value="General">General</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Notes (optional)</span>
+            <input id="expNotes" type="text" placeholder="Optional details" maxlength="500" />
+          </label>
+        </div>
+
+        <!-- MULTI-PAYER SECTION -->
+        <div class="sub-box">
+          <div class="sub-box-header">
+            <div>
+              <h3>Who Paid? <span class="muted">(supports multiple payers)</span></h3>
+            </div>
+            <div class="sub-box-actions">
+              <span id="payerValidationBadge" class="validation-badge">Paid: ₹0.00</span>
+            </div>
+          </div>
+          <div id="payersContainer" class="check-amount-list"></div>
+        </div>
+
+        <!-- PARTICIPANTS & SPLIT SECTION -->
+        <div class="sub-box">
+          <div class="sub-box-header wrap">
+            <div>
+              <h3>How Should It Be Split?</h3>
+            </div>
+            <div class="split-mode-group" role="radiogroup">
+              <label><input type="radio" name="splitType" value="equal" checked /> Equal</label>
+              <label><input type="radio" name="splitType" value="exact" /> Exact (<span class="curr-sym">₹</span>)</label>
+              <label><input type="radio" name="splitType" value="percentage" /> Percent (%)</label>
+              <label><input type="radio" name="splitType" value="shares" /> Shares</label>
+            </div>
+          </div>
+          <div class="sub-box-toolbar">
+            <button id="btnSelectAllParticipants" type="button" class="btn btn-xs btn-ghost">Select All</button>
+            <button id="btnClearAllParticipants" type="button" class="btn btn-xs btn-ghost">Clear All</button>
+            <span id="splitValidationBadge" class="validation-badge">Split: ₹0.00</span>
+          </div>
+          <div id="participantsContainer" class="check-amount-list"></div>
+        </div>
+
+        <div id="expenseFormError" class="form-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="expenseModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECORD PAYMENT MODAL -->
+  <div id="paymentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="modal-backdrop" data-close="paymentModal"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="paymentModalTitle">Record Settlement Payment</h2>
+        <button class="icon-btn" data-close="paymentModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="paymentForm">
+        <div class="form-grid">
+          <label class="field">
+            <span>Who Paid (Debtor) *</span>
+            <select id="pmtFrom" required></select>
+          </label>
+          <label class="field">
+            <span>Paid To (Creditor) *</span>
+            <select id="pmtTo" required></select>
+          </label>
+          <label class="field">
+            <span>Amount (<span class="curr-sym">₹</span>) *</span>
+            <input id="pmtAmount" type="number" step="0.01" min="0.01" required />
+          </label>
+          <label class="field">
+            <span>Payment Date *</span>
+            <input id="pmtDate" type="date" required />
+          </label>
+          <label class="field">
+            <span>Method</span>
+            <select id="pmtMethod">
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Note (optional)</span>
+            <input id="pmtNote" type="text" placeholder="e.g., GPay partial settlement" maxlength="300" />
+          </label>
+        </div>
+
+        <div id="pmtQuickAmounts" class="quick-chips hidden"></div>
+        <div id="paymentFormError" class="form-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="paymentModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NEW GROUP MODAL -->
+  <div id="groupModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+    <div class="modal-backdrop" data-close="groupModal"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="groupModalTitle">Create New Group</h2>
+        <button class="icon-btn" data-close="groupModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="groupForm">
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Group Name *</span>
+            <input id="grpName" type="text" placeholder="e.g., Goa Trip 2027, Office Lunches" required maxlength="100" />
+          </label>
+          <label class="field span-2">
+            <span>Description</span>
+            <input id="grpDesc" type="text" placeholder="Optional short description" maxlength="200" />
+          </label>
+          <label class="field">
+            <span>Currency Symbol</span>
+            <select id="grpCurrency">
+              <option value="INR|₹" selected>INR (₹)</option>
+              <option value="USD|$">USD ($)</option>
+              <option value="EUR|€">EUR (€)</option>
+              <option value="GBP|£">GBP (£)</option>
+            </select>
+          </label>
+          <label class="field span-2">
+            <span>Initial Members (comma-separated) *</span>
+            <input id="grpMembers" type="text" placeholder="e.g., Ram, Sita, Hari" required />
+          </label>
+        </div>
+        <div id="groupFormError" class="form-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="groupModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
